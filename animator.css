@@ -254,7 +254,10 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 /* The playfield is exactly the canvas (the boat stops 10 units inside its
    edges), so give it a slightly lighter fill and a subtle border to show where
    it ends against the near-black page. */
+/* While a game is open, touches on the canvas are the game's: no scrolling,
+   zooming or double-tap delay, so a finger can tap a beat or drag the boat. */
 .app.game-mode .canvas {
+  touch-action: none;
   background: #11112a;
   box-shadow: 0 0 0 1px #3a3a5e, 0 0 24px #00000080;
   border-radius: 6px;
@@ -356,8 +359,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
     overflow: visible;
   }
   .app.game-mode .game-overlay { top: calc(50% - 75px); }
-  /* taps go straight to the game: no double-tap zoom delay */
-  .app.game-mode .canvas { border-radius: 0; touch-action: manipulation; }
+  .app.game-mode .canvas { border-radius: 0; }
   .app.game-mode .controls {
     bottom: 10px;
     left: 10px;
