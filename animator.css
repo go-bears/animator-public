@@ -1,0 +1,398 @@
+/* All styling for the Animator app. The .gleam files only attach class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* The interpreter's List(Path) (or its error), shown as text before the
+   animation pane is built. */
+.output {
+  align-self: stretch;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+.controls {
+  position:absolute;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  gap: 24px;
+}
+
+.controls label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.error {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  background-color: #3a1020e6;
+  padding: 5px;
+  font-family: monospace;
+  white-space: pre-wrap;
+}
+
+
+/* ── Games (extensions.gleam) ───────────────────────────────────────────── */
+
+/* While a game is open the code column is hidden; it stays in the page so the
+   editor keeps its state. */
+.app.game-mode .code-col { display: none; }
+
+/* The Games picker and the drawing drop-down share one look. */
+.controls select {
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  padding: 4px 6px;
+}
+
+/* The game's text layer: a square exactly over the canvas (the same sizing as
+   .canvas, centred in .canvas-area), ignoring the mouse so taps reach the
+   canvas. It is a size container, so a label's font-size in cqw scales with
+   the canvas. */
+.game-overlay {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  container-type: size;
+  overflow: hidden;
+}
+.game-label {
+  position: absolute;
+  white-space: nowrap;
+  line-height: 1.2;
+  font-family: system-ui, sans-serif;
+}
+
+/* Keep the bottom strip clear while a game is open: the canvas (and its text
+   layer) shrink to the space above the controls bar. */
+.app.game-mode .canvas-area { padding-bottom: 64px; }
+.app.game-mode .game-overlay { top: calc(50% - 32px); }
+.game-label { text-shadow: 0 0 6px #0a0a14, 0 0 2px #0a0a14; }
+
+/* The playfield is exactly the canvas (the boat stops 10 units inside its
+   edges), so give it a slightly lighter fill and a subtle border to show where
+   it ends against the near-black page. */
+.app.game-mode .canvas {
+  background: #11112a;
+  box-shadow: 0 0 0 1px #3a3a5e, 0 0 24px #00000080;
+  border-radius: 6px;
+}
+.game-controls { display: inline-flex; align-items: center; gap: 8px; }
+.game-controls .icon-btn { white-space: nowrap; padding: 4px 10px; }
+
+/* While a game is open the controls bar stays one compact row, so nothing in
+   it grows into the game: items are centred rather than stretched to the
+   tallest one, the text is smaller and never wraps, and the drawing
+   drop-down (which does nothing in a game) is hidden. It stays in the page,
+   so Gradescope's tests still find it. */
+.app.game-mode .controls {
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+}
+.app.game-mode .controls label { white-space: nowrap; gap: 6px; }
+.app.game-mode .controls input[type="range"] { width: 110px; }
+.app.game-mode .controls select,
+.app.game-mode .controls .icon-btn { font-size: 12px; }
+.app.game-mode .controls [data-test-id="drawing-select"] { display: none; }
+
+/* Zeta Rhythm's side panels, in the empty space beside the square canvas:
+   the trivia-card collection on the right (always), and the loop's code on
+   the left (during the replay). Shown only when the game area is wide enough
+   for that space to hold them (.canvas-area is the size container, so
+   cqw/cqh are its width/height); the left one starts below the "show code"
+   button. */
+.game-side { display: none; }
+@container (min-aspect-ratio: 3/2) {
+  .app.game-mode .game-side {
+    display: block;
+    position: absolute;
+    top: 12px;
+    bottom: 76px;
+    width: min(380px, calc(50cqw - 50cqh - 28px));
+    overflow-y: auto;
+    padding: 12px 14px;
+    background: #11112a;
+    border: 1px solid #3a3a5e;
+    border-radius: 6px;
+  }
+  .app.game-mode .game-side.game-cards { right: 12px; }
+  .app.game-mode .game-side.game-code { left: 12px; top: 56px; }
+}
+.game-side h2 { color: #f5d76e; font-size: 15px; letter-spacing: 0.04em; }
+.game-side-count { color: #c86b98; margin: 2px 0 10px; font-size: 12px; }
+.game-side ol { list-style: none; }
+.game-side .card { margin-bottom: 10px; line-height: 1.35; }
+.game-side .card h3 { font-size: 13px; }
+.game-side .card-year {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: #89ddff;
+  opacity: 0.8;
+}
+.game-side .card.locked .card-year,
+.game-side .card.owned .card-year { opacity: 0.45; }
+.game-side .card p { font-size: 12px; }
+.game-side .card.won h3 { color: #f5d76e; }
+.game-side .card.locked h3 { color: #6a6a9a; }
+.game-side .card.locked p { color: #5a5a80; font-style: italic; }
+/* Owned from an earlier run, not yet won this run: greyed until it is. */
+.game-side .card.owned h3 { color: #8a8aa8; }
+/* Its text is faded almost out of sight, so it isn't tempting to read ahead;
+   it fades in as the card lights up. */
+.game-side .card.owned p { color: #6a6a88; opacity: 0.18; }
+.game-side .card h3, .game-side .card p { transition: color 0.4s, opacity 0.6s; }
+/* During the replay the same panel shows the loop's code. */
+.game-side.game-code pre {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ── Games on a phone held upright ─────────────────────────────────────────
+   Only for portrait screens up to 900px wide, so desktop and landscape keep
+   the layout above. The width limits the square game, so these rules use the
+   height for everything around it instead: the game goes edge to edge, the
+   controls sit below it in rows with bigger touch targets, and the trivia
+   collection follows underneath (the page scrolls). The replay's code panel
+   is left out here; there's no room beside the game. */
+@media (orientation: portrait) and (max-width: 900px) {
+  .app.game-mode {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .app.game-mode .canvas-area {
+    flex: none;
+    width: 100%;
+    /* the square game, plus room for the controls below it */
+    height: calc(100vw + 150px);
+    padding-bottom: 150px;
+    overflow: visible;
+  }
+  .app.game-mode .game-overlay { top: calc(50% - 75px); }
+  /* taps go straight to the game: no double-tap zoom delay */
+  .app.game-mode .canvas { border-radius: 0; touch-action: manipulation; }
+  .app.game-mode .controls {
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    font-size: 14px;
+  }
+  .app.game-mode .controls select,
+  .app.game-mode .controls .icon-btn {
+    font-size: 14px;
+    min-height: 36px;
+  }
+  /* each slider gets its own row: label on the left (wrapping if needed),
+     slider on the right */
+  .app.game-mode .controls label {
+    width: 100%;
+    white-space: normal;
+    justify-content: space-between;
+  }
+  .app.game-mode .controls input[type="range"] { width: 40%; flex: none; }
+  .app.game-mode .game-side.game-cards {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    background: #11112a;
+    border: 1px solid #3a3a5e;
+    border-radius: 6px;
+  }
+  .app.game-mode .game-side.game-code { display: none; }
+}
+
+/* written with assistance from claude code */
